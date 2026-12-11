@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Santa’s Word Workshop</title>
+<meta name="claude:search" content="A Christmas word formation game for ESL teenagers. Players build derived words (joy to joyful, kind to kindness) by tapping prefix, root and suffix tiles, then read the full sentence aloud while speech recognition shows a literal transcription. Includes a free-talk speaking lab. Similar to a vocabulary quiz or English grammar practice game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f1f7f3;--card:#fff;--ink:#12302a;--mut:#5b756c;--red:#c8344b;--gold:#e9a914;--green:#1f8a58;--line:#cfe0d6;--tile:#fff3d6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d2820;--card:#16372d;--ink:#f3f8f5;--mut:#9fc0b3;--line:#2a5144;--tile:#3b3a22;--gold:#f2c14e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d2820;--card:#16372d;--ink:#f3f8f5;--mut:#9fc0b3;--line:#2a5144;--tile:#3b3a22;--gold:#f2c14e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Fredoka,ui-rounded,"Segoe UI",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow i{position:absolute;top:-5%;color:var(--gold);opacity:.35;animation:fall linear infinite;font-style:normal}
+@keyframes fall{to{transform:translateY(110vh) rotate(180deg)}}
+@media (prefers-reduced-motion:reduce){.snow{display:none}*{animation:none!important;transition:none!important}}
+main{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:clamp(2rem,8vw,3.2rem);line-height:1.05;margin:.2em 0;font-weight:700;color:var(--red)}
+h2{margin:.2em 0;font-size:1.3rem}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px;margin:14px 0}
+.mut{color:var(--mut);font-size:.92rem}
+button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:14px;padding:10px 18px;color:var(--ink);background:var(--line)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--red);color:#fff;font-size:1.1rem;padding:12px 24px}
+.alt{background:var(--green);color:#fff}
+.bar{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.track{position:relative;height:10px;background:var(--line);border-radius:9px;margin:26px 6px 10px}
+.fill{height:100%;background:var(--green);border-radius:9px;transition:width .5s}
+.sled{position:absolute;top:-22px;font-size:26px;transform:translateX(-50%);transition:left .5s}
+.sent{font-size:1.35rem;line-height:1.9}
+.gap{display:inline-block;min-width:110px;text-align:center;border-bottom:4px dashed var(--gold);padding:0 8px;color:var(--red);font-weight:700}
+.gap.ok{border-bottom-style:solid;border-color:var(--green);color:var(--green)}
+.base{display:inline-block;background:var(--ink);color:var(--card);border-radius:12px;padding:2px 14px;letter-spacing:.06em;font-weight:700}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.tile{background:var(--tile);border:2px solid var(--gold);font-size:1.2rem;padding:10px 16px;box-shadow:0 4px 0 var(--gold)}
+.tile.used{opacity:.3;box-shadow:none;transform:translateY(3px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fb{min-height:1.6em;font-weight:600;margin-top:8px}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.mic{width:76px;height:76px;border-radius:50%;font-size:32px;background:var(--red);color:#fff;padding:0}
+.mic.on{animation:pulse 1s infinite}@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(200,52,75,.25)}}
+.said{background:var(--bg);border:2px dashed var(--line);border-radius:14px;padding:10px 14px;min-height:3em;font-family:ui-monospace,Menlo,monospace;font-size:.98rem;word-break:break-word}
+.ok{color:var(--green);font-weight:700}.no{color:var(--red);font-weight:700;text-decoration:underline wavy}
+.pill{display:inline-block;background:var(--gold);color:#2a2000;border-radius:20px;padding:2px 12px;font-weight:700}
+.hist li{margin:6px 0}
+input[type=text]{font:inherit;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);flex:1;min-width:0}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<button id="mt" aria-label="Mute sounds" style="position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:5;padding:6px 12px;font-size:20px">🔔</button>
+<main id="app"></main>
+<script>
+const QE=[
+{s:"This year’s ___ of our house took three hours.",b:"DECORATE",t:"noun",p:["decor","ation"],d:["ment","ive"]},
+{s:"Christmas is a very ___ time of the year.",b:"JOY",t:"adjective",p:["joy","ful"],d:["less","ment","ly"]},
+{s:"It’s a ___ morning, so let’s build a snowman!",b:"SNOW",t:"adjective",p:["snow","y"],d:["ful","ness","ly"]},
+{s:"Thank you for your ___; the present is amazing.",b:"GENEROUS",t:"noun",p:["generos","ity"],d:["ness","ly","ion"]},
+{s:"Her ___ was clear when she opened the gift.",b:"HAPPY",t:"noun",p:["happi","ness"],d:["ly","ful","er"]},
+{s:"We had an ___ Christmas Eve with the whole family.",b:"FORGET",t:"adjective",p:["un","forget","table"],d:["dis","able","ment"]},
+{s:"The ___ lasted until midnight, with music and dancing.",b:"CELEBRATE",t:"noun",p:["celebr","ation"],d:["ment","ive","ly"]},
+{s:"Turkey is a ___ Christmas dish in many countries.",b:"TRADITION",t:"adjective",p:["tradition","al"],d:["ly","ful","ness"]},
+{s:"The kids waited ___ for Santa to arrive.",b:"EXCITE",t:"adverb",p:["excit","ed","ly"],d:["ment","ing","ful"]},
+{s:"Everyone knows Santa for his ___ to children.",b:"KIND",t:"noun",p:["kind","ness"],d:["ly","ful","er"]},
+{s:"The ___ lights on the tree look magical.",b:"COLOUR",t:"adjective",p:["colour","ful"],d:["less","ly","ing"]},
+{s:"The village looks ___ under the snow.",b:"MAGIC",t:"adjective",p:["magic","al"],d:["ful","ly","ness"]},
+{s:"Sharing gifts is a sign of true ___.",b:"FRIEND",t:"noun",p:["friend","ship"],d:["ness","ly","ful"]},
+{s:"I felt the ___ of the fireplace on my face.",b:"WARM",t:"noun",p:["warm","th"],d:["ful","ly","er"]},
+{s:"We sent an ___ to all our neighbours.",b:"INVITE",t:"noun",p:["invit","ation"],d:["ment","ive","ing"]},
+{s:"The cookies were ___! I ate ten of them.",b:"DELIGHT",t:"adjective",p:["delight","ful"],d:["ment","ly","ness"]},
+{s:"The ___ in the choir has a beautiful voice.",b:"SING",t:"noun",p:["sing","er"],d:["ing","ment","ly"]},
+{s:"The ___ at the concert played old carols.",b:"MUSIC",t:"noun",p:["music","ian"],d:["al","ly","er"]},
+{s:"I’m ___ that it will snow on Christmas Eve.",b:"HOPE",t:"adjective",p:["hope","ful"],d:["less","ly","ing"]}
+];
+const QH=[
+{s:"The amount of snow this year was ___!",b:"BELIEVE",t:"adjective",p:["un","believ","able"],d:["dis","ment","ion","ful"]},
+{s:"The shop windows were full of ___ displays.",b:"IMAGINE",t:"adjective",p:["imagin","ative"],d:["ation","able","ly","ment"]},
+{s:"The reindeer’s sudden ___ surprised everyone.",b:"APPEAR",t:"noun",p:["appear","ance"],d:["ment","al","ing","ness"]},
+{s:"There was a ___ about who would cook dinner.",b:"AGREE",t:"noun",p:["dis","agree","ment"],d:["un","ness","able","ly"]},
+{s:"He wrapped the glass ornaments ___ and broke two.",b:"CARE",t:"adverb",p:["care","less","ly"],d:["ful","ness","un","ing"]},
+{s:"Eating too many sweets is ___ for your teeth.",b:"HEALTH",t:"adjective",p:["un","health","y"],d:["ful","ness","dis","ly"]},
+{s:"The toy factory’s ___ doubles in December.",b:"PRODUCE",t:"noun",p:["produc","tion"],d:["ment","ive","ity","able"]},
+{s:"She felt ___ in the cold, crowded church.",b:"COMFORT",t:"adjective",p:["un","comfort","able"],d:["dis","ful","ly","ness"]},
+{s:"Choosing a present for Dad was a difficult ___.",b:"DECIDE",t:"noun",p:["decis","ion"],d:["ment","ive","ly","able"]},
+{s:"The ___ of this carol grows every December.",b:"POPULAR",t:"noun",p:["popular","ity"],d:["ness","ly","ment","ize"]},
+{s:"Her ___ skills saved the whole party.",b:"ORGANISE",t:"adjective",p:["organis","ation","al"],d:["ment","ive","ly","able"]},
+{s:"Christmas is a time of ___ and second chances.",b:"FORGIVE",t:"noun",p:["forgive","ness"],d:["able","ly","ment","ful"]}
+];
+let Q=QE,lvl="easy";
+const $=s=>document.querySelector(s), app=$("#app");
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let st={i:0,score:0,streak:0,tries:0,built:[],tiles:[],phase:"build",res:null,gained:0};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ans=q=>q.p.join("");
+const full=q=>q.s.replace("___",ans(q));
+
+// sound effects (Web Audio, no files needed)
+let AC=null,muted=false;
+function tone(f,t0,d,v=.15,type="sine"){const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t0;o.type=type;o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.start(n);o.stop(n+d+.05)}
+const SFX={
+ tap:[[880,0,.09,.07,"triangle"]],
+ ok:[[1047,0,.6],[1319,.12,.6],[1568,.24,.9],[2093,.24,.9,.05],[3136,.3,.6,.03]],
+ no:[[196,0,.25,.09,"sawtooth"],[147,.2,.45,.09,"sawtooth"]],
+ win:[[784,0,.3],[988,.1,.3],[1175,.2,.3],[1568,.3,.7],[2349,.3,.7,.04]],
+ fin:[[523,0,.5],[659,.15,.5],[784,.3,.5],[1047,.45,.9],[1319,.6,.9],[1568,.75,1.2],[2093,.75,1.2,.05]]
+};
+function sfx(k){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();(SFX[k]||[]).forEach(a=>tone(a[0],a[1],a[2],a[3],a[4]))}catch(e){}}
+const mt=document.getElementById("mt");
+mt.onclick=()=>{muted=!muted;mt.textContent=muted?"🔕":"🔔";mt.setAttribute("aria-label",muted?"Unmute sounds":"Mute sounds");if(!muted)sfx("tap")};
+
+// snow
+$("#snow").innerHTML=Array.from({length:16},(_,i)=>`<i style="left:${Math.random()*100}%;font-size:${14+Math.random()*16}px;animation-duration:${8+Math.random()*10}s;animation-delay:${-Math.random()*14}s">${["❄","✦","❅"][i%3]}</i>`).join("");
+
+// speech
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+let rec=null;
+function listen(onText,onDone,onErr){
+  if(!SR){onErr("unsupported");return}
+  try{rec&&rec.abort()}catch(e){}
+  rec=new SR();rec.lang="en-US";rec.interimResults=true;rec.maxAlternatives=1;
+  let last="",conf=null;
+  rec.onresult=e=>{let t="";for(const r of e.results){t+=r[0].transcript;conf=r[0].confidence}last=t.trim();onText(last,conf)};
+  rec.onerror=e=>onErr(e.error);
+  rec.onend=()=>onDone(last,conf);
+  try{rec.start()}catch(e){onErr("start")}
+}
+const errMsg=e=>e==="unsupported"?"Your browser has no speech recognition. Try Chrome or Safari, or type below.":e==="not-allowed"||e==="service-not-allowed"?"Microphone blocked. Allow the mic for this page (or open it in its own tab), or type below.":e==="no-speech"?"I heard nothing. Tap the mic and try again.":"Speech problem ("+e+"). Try again or type below.";
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9’' ]/g," ").replace(/’/g,"'").split(/\s+/).filter(Boolean);
+function diff(target,said){
+  const pool=norm(said),words=target.split(/\s+/);let hit=0;
+  const html=words.map(w=>{const n=norm(w)[0],k=pool.indexOf(n);if(k>-1){pool.splice(k,1);hit++;return `<span class="ok">${esc(w)}</span>`}return `<span class="no">${esc(w)}</span>`}).join(" ");
+  return{html,pct:Math.round(hit/words.length*100),extra:pool};
+}
+
+// views
+function home(){
+  app.innerHTML=`<p class="mut" style="margin:0">🎄 English word formation</p>
+  <h1>Santa’s Word Workshop</h1>
+  <p>The elves lost their word parts! Build the right word from <b>prefixes</b>, <b>roots</b> and <b>suffixes</b>, then <b>say the sentence out loud</b> so Santa can hear you.</p>
+  <div class="card"><b>How it works</b>
+  <ol style="margin:.4em 0;padding-left:1.2em"><li>Read the sentence and the base word.</li><li>Tap tiles to build the missing word.</li><li>Tap 🎤 and read the whole sentence. You will see exactly what the computer heard.</li></ol>
+  <span class="mut">Easy: +10 first try, +5 second try. Hard: +15 / +8, with prefixes, three-part words and extra tricky tiles, and no first-letter hint. Clear speaking earns +5. Each game picks 10 random words from a bank of 19 easy and 12 hard words.</span></div>
+  <div class="row"><button class="go" id="s">Easy level 🎁</button><button class="go" id="h" style="background:var(--green)">Hard level 🔥</button><button id="l">🎤 Speaking lab</button></div>`;
+  const go=l=>{lvl=l;Q=shuffle(l==="hard"?QH:QE).slice(0,10);st={i:0,score:0,streak:0,tries:0,built:[],tiles:[],phase:"build",res:null,gained:0};question()};
+  $("#s").onclick=()=>go("easy");$("#h").onclick=()=>go("hard");
+  $("#l").onclick=lab;
+}
+function question(){
+  const q=Q[st.i];st.tries=0;st.built=[];st.phase="build";st.res=null;
+  st.tiles=shuffle(q.p.concat(q.d));draw();
+}
+function draw(){
+  const q=Q[st.i],w=st.built.map(k=>st.tiles[k]).join(""),done=st.phase!=="build";
+  const gap=`<span class="gap ${done&&st.res?"ok":""}">${esc(done?ans(q):w)||"&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"}</span>`;
+  const pct=st.i/Q.length*100;
+  app.innerHTML=`<div class="bar"><b>${lvl==="hard"?"🔥 ":""}Gift ${st.i+1} of ${Q.length}</b><span class="pill">⭐ ${st.score}</span><span class="mut">🔥 streak ${st.streak}</span></div>
+  <div class="track"><div class="fill" style="width:${pct}%"></div><span class="sled" style="left:${pct}%">🛷</span></div>
+  <div class="card" id="c"><p class="sent">${esc(q.s).replace("___",gap)}</p>
+  <p>Base word: <span class="base">${q.b}</span> <span class="mut">→ you need a ${q.t}</span></p>
+  ${done?"":`<div class="tiles">${st.tiles.map((t,k)=>`<button class="tile ${st.built.includes(k)?"used":""}" data-k="${k}" ${st.built.includes(k)?"disabled":""}>${t}</button>`).join("")}</div>
+  <div class="row"><button id="und">↶ Undo</button><button id="clr">Clear</button><button id="hear">🔊 Listen</button><button class="go" id="chk" ${w?"":"disabled"}>Check ✔</button></div>`}
+  <div class="fb" id="fb" role="status" aria-live="polite"></div></div>
+  <div id="sp"></div>`;
+  if(!done){
+    app.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{sfx("tap");st.built.push(+b.dataset.k);draw()});
+    $("#und").onclick=()=>{st.built.pop();draw()};$("#clr").onclick=()=>{st.built=[];draw()};
+    $("#hear").onclick=()=>say(q.s.replace("___","blank"));
+    $("#chk").onclick=check;
+  }else speakPanel();
+}
+function check(){
+  const q=Q[st.i],w=st.built.map(k=>st.tiles[k]).join("");
+  if(w===ans(q)){
+    sfx("ok");const H=lvl==="hard";st.gained=st.tries===0?(H?15:10):(H?8:5);st.streak++;st.gained+=st.streak>=3?3:0;st.score+=st.gained;st.res=true;st.phase="speak";draw();
+    $("#fb").innerHTML=`🎉 Yes! <b>${ans(q)}</b> +${st.gained} points`;
+  }else{
+    sfx("no");st.tries++;st.streak=0;
+    if(st.tries>=2){st.res=false;st.phase="speak";draw();$("#fb").innerHTML=`The answer was <b>${ans(q)}</b>. Read it aloud to remember it.`}
+    else{const f=$("#c");f.classList.add("shake");setTimeout(()=>f.classList.remove("shake"),400);$("#fb").innerHTML=`Not quite. Hint: it is a <b>${q.t}</b> ${lvl==="hard"?"":` and it starts with “${ans(q)[0]}”`}. Try again!`}
+  }
+}
+function speakPanel(){
+  const q=Q[st.i],t=full(q);
+  $("#sp").innerHTML=`<div class="card"><h2>Now say it! 🎤</h2><p class="sent" style="font-size:1.1rem">${esc(t)}</p>
+  <div class="row"><button class="mic" id="mic" aria-label="Start speaking">🎤</button><button id="hr">🔊 Hear it first</button></div>
+  <p class="mut" style="margin:10px 0 4px">What the computer heard (word for word):</p><div class="said" id="said">…</div>
+  <div id="dif" style="margin:10px 0"></div><div class="fb" id="sfb"></div>
+  <div class="row" style="margin-top:8px"><input type="text" id="tx" placeholder="No mic? Type what you said"><button id="tb">Check</button></div></div>
+  <div class="row"><button class="go" id="nx">${st.i+1<Q.length?"Next gift ➜":"Finish 🎄"}</button></div>`;
+  const show=(said,final,conf)=>{
+    $("#said").textContent=said||"…";
+    const d=diff(t,said);$("#dif").innerHTML=said?d.html:"";
+    if(final&&said){
+      const c=conf?` · confidence ${Math.round(conf*100)}%`:"";
+      let m=d.pct>=80?"⭐ Great speaking!":d.pct>=50?"Good try! Red words need practice.":"Keep going! Listen and try again.";
+      if(d.pct>=80&&!st.spoke){sfx("win");st.score+=5;st.spoke=1;m+=" +5 points"}
+      $("#sfb").innerHTML=`${m} <span class="mut">${d.pct}% matched${c}</span>`+(d.extra.length?`<br><span class="mut">Extra words heard: ${esc(d.extra.join(", "))}</span>`:"");
+    }
+  };
+  st.spoke=0;
+  $("#hr").onclick=()=>say(t);
+  $("#mic").onclick=()=>{
+    const m=$("#mic");m.classList.add("on");$("#sfb").textContent="Listening…";
+    listen((x,c)=>show(x,false,c),(x,c)=>{m.classList.remove("on");if(x)show(x,true,c)},e=>{m.classList.remove("on");$("#sfb").textContent=errMsg(e)});
+  };
+  $("#tb").onclick=()=>{const v=$("#tx").value.trim();if(v)show(v,true,null)};
+  $("#nx").onclick=()=>{try{rec&&rec.abort()}catch(e){}st.i++;st.i<Q.length?question():end()};
+}
+function end(){sfx("fin");
+  const max=Q.length*(lvl==="hard"?20:15),r=st.score/max,rank=r>.8?["🎅 Santa’s Head Elf","You are a word formation master!"]:r>.5?["🧝 Workshop Elf","Nice work. Practise the red words again."]:["🦌 Rookie Reindeer","Keep training: suffixes are tricky!"];
+  app.innerHTML=`<h1>${rank[0]}</h1><div class="card"><p style="font-size:2rem;margin:0">⭐ ${st.score} points</p><p>${rank[1]}</p>
+  <p class="mut">Remember: joy → joyful, kind → kindness, snow → snowy, forget → unforgettable.</p></div>
+  <div class="row"><button class="go" id="a">Play again 🔁</button><button id="l">🎤 Speaking lab</button></div>`;
+  $("#a").onclick=home;$("#l").onclick=lab;
+}
+function lab(){
+  const hist=[];
+  app.innerHTML=`<h1>Speaking lab</h1><p>Say any word or phrase. You will see a <b>literal transcription</b>: exactly what the computer heard, with no corrections. Try: “Merry Christmas”, “unforgettable”, “kindness”.</p>
+  <div class="card"><div class="row"><button class="mic" id="mic" aria-label="Start speaking">🎤</button><span class="mut" id="ls">Tap the mic and speak.</span></div>
+  <div class="said" id="said" style="margin-top:12px">…</div>
+  <div class="row" style="margin-top:10px"><input type="text" id="tx" placeholder="Or type a phrase"><button id="tb">Add</button></div>
+  <ul class="hist" id="h" style="padding-left:1.2em"></ul></div><button id="b">⬅ Back</button>`;
+  const add=(x,c)=>{hist.unshift({x,c});$("#h").innerHTML=hist.map((h,k)=>`<li>“${esc(h.x)}” ${h.c?`<span class="mut">${Math.round(h.c*100)}%</span>`:""} <button data-k="${k}" style="padding:2px 10px">🔊</button></li>`).join("");
+    $("#h").querySelectorAll("button").forEach(b=>b.onclick=()=>say(hist[+b.dataset.k].x))};
+  $("#mic").onclick=()=>{const m=$("#mic");m.classList.add("on");$("#ls").textContent="Listening…";
+    listen(x=>{$("#said").textContent=x},(x,c)=>{m.classList.remove("on");if(x){$("#ls").textContent="Done! Try another one.";add(x,c)}},e=>{m.classList.remove("on");$("#ls").textContent=errMsg(e)})};
+  $("#tb").onclick=()=>{const v=$("#tx").value.trim();if(v){$("#said").textContent=v;add(v,null)}};
+  $("#b").onclick=()=>{try{rec&&rec.abort()}catch(e){}home()};
+}
+home();
+</script>
+</body>
+</html>
